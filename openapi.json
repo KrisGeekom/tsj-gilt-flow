@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "TSJ GILT FLOW",
-    "version": "1.1.0",
-    "description": "Independent read-only free pilot: upcoming UK government gilt redemptions and remaining nominal GBP outstanding by date, month and year from DMO D1A. Not actual cash payout, investment advice, trade signal, or live market data. No credentials or payment required."
+    "version": "1.2.0",
+    "description": "Independent free read-only pilot: upcoming UK government gilt maturity dates, nominal GBP aggregates, and changes between two retained source-date snapshots from DMO D1A. Not actual payments, forecasts, trade signals or live market data. No credentials or payment required."
   },
   "servers": [
     {
@@ -615,6 +615,248 @@
           }
         }
       }
+    },
+    "/calendar": {
+      "get": {
+        "operationId": "getGiltMaturityCalendar",
+        "summary": "All remaining scheduled gilt maturity dates",
+        "description": "Remaining maturity dates on or after the current London calendar date, aggregated by exact date. Stale snapshots must be labelled.",
+        "responses": {
+          "200": {
+            "description": "Latest available remaining-date calendar. Empty events are valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SnapshotMetadata"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "remaining_from",
+                        "date_count",
+                        "count",
+                        "nominal_gbp",
+                        "events"
+                      ],
+                      "properties": {
+                        "remaining_from": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "date_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Number of distinct maturity dates included."
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "description": "Number of gilt source records represented, not payments."
+                        },
+                        "nominal_gbp": {
+                          "type": "string",
+                          "pattern": "^[0-9]+\\.[0-9]{2}$",
+                          "description": "Aggregate outstanding nominal face value in GBP; decimal string."
+                        },
+                        "events": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/GiltEvent"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Service unavailable, no snapshot, or rejected request; do not assume zero data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable, no snapshot, or rejected request; do not assume zero data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/change": {
+      "get": {
+        "operationId": "compareGiltMaturitySnapshots",
+        "summary": "Compare latest and prior distinct source-date maturity snapshots",
+        "description": "Compares nominal amounts across the same remaining-date cutoff. Absent dates are treated as zero reported nominal in that snapshot; dates before cutoff are excluded. Not a history, cash-flow measure or evidence of specific transactions. Requires two retained distinct source dates; returns HTTP 503 while waiting.",
+        "responses": {
+          "200": {
+            "description": "Valid comparison, including zero changes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SnapshotMetadata"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "remaining_from",
+                        "comparison_status",
+                        "previous_as_of",
+                        "current_as_of",
+                        "previous_source_sha256",
+                        "comparison_from",
+                        "previous_nominal_gbp",
+                        "current_nominal_gbp",
+                        "delta_nominal_gbp",
+                        "changed_date_count",
+                        "changes",
+                        "comparison_note"
+                      ],
+                      "properties": {
+                        "remaining_from": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "comparison_status": {
+                          "type": "string",
+                          "enum": [
+                            "available"
+                          ]
+                        },
+                        "previous_as_of": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "current_as_of": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "previous_source_sha256": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        },
+                        "comparison_from": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "previous_nominal_gbp": {
+                          "type": "string",
+                          "pattern": "^[0-9]+\\.[0-9]{2}$",
+                          "description": "Outstanding nominal GBP, decimal string."
+                        },
+                        "current_nominal_gbp": {
+                          "type": "string",
+                          "pattern": "^[0-9]+\\.[0-9]{2}$",
+                          "description": "Outstanding nominal GBP, decimal string."
+                        },
+                        "delta_nominal_gbp": {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+\\.[0-9]{2}$",
+                          "description": "Current minus previous nominal GBP, signed decimal string. Not a cash flow."
+                        },
+                        "changed_date_count": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "changes": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/GiltMaturityChange"
+                          }
+                        },
+                        "comparison_note": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Service unavailable, no snapshot, or rejected request; do not assume zero data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No previous distinct source-date snapshot or service unavailable. Not evidence of zero changes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "comparison_status": {
+                      "type": "string",
+                      "enum": [
+                        "waiting_for_next_snapshot"
+                      ]
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "remaining_from": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -748,6 +990,44 @@
             "type": "string",
             "pattern": "^[0-9]+\\.[0-9]{2}$",
             "description": "Aggregate outstanding nominal face value in GBP; decimal string."
+          }
+        }
+      },
+      "GiltMaturityChange": {
+        "type": "object",
+        "required": [
+          "date",
+          "previous_present",
+          "current_present",
+          "previous_nominal_gbp",
+          "current_nominal_gbp",
+          "delta_nominal_gbp"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "previous_present": {
+            "type": "boolean"
+          },
+          "current_present": {
+            "type": "boolean"
+          },
+          "previous_nominal_gbp": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]{2}$",
+            "description": "Outstanding nominal GBP, decimal string."
+          },
+          "current_nominal_gbp": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]{2}$",
+            "description": "Outstanding nominal GBP, decimal string."
+          },
+          "delta_nominal_gbp": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$",
+            "description": "Current minus previous nominal GBP, signed decimal string. Not a cash flow."
           }
         }
       }

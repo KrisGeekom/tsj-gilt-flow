@@ -1,6 +1,6 @@
 # TSJ GILT FLOW
 
-Independent UK government gilt redemption data for AI agents. Five free, read-only products based on UK DMO D1A, reporting outstanding nominal face value in GBP.
+Independent UK government gilt redemption data for AI agents. Seven free, read-only products based on UK DMO D1A, reporting outstanding nominal face value in GBP.
 
 | Product | Public API |
 |---|---|
@@ -9,10 +9,26 @@ Independent UK government gilt redemption data for AI agents. Five free, read-on
 | 90 calendar days | [/next90](https://tsj-gilt-flow.19christof71.workers.dev/next90) |
 | Monthly remaining maturities | [/monthly](https://tsj-gilt-flow.19christof71.workers.dev/monthly) |
 | Yearly remaining maturities | [/yearly](https://tsj-gilt-flow.19christof71.workers.dev/yearly) |
+| Complete remaining-date maturity calendar | [/calendar](https://tsj-gilt-flow.19christof71.workers.dev/calendar) |
+| Changes between two source snapshots | [/change](https://tsj-gilt-flow.19christof71.workers.dev/change) |
 
 - Health and source freshness: [/health](https://tsj-gilt-flow.19christof71.workers.dev/health)
 - Machine-readable API description: [openapi.json](openapi.json)
 - Agent Skill: [tsj-gilt-flow/SKILL.md](tsj-gilt-flow/SKILL.md)
+
+## Agent skills
+
+- [TSJ GILT FLOW](tsj-gilt-flow/SKILL.md): general maturity retrieval.
+- [GILT MATURITY WALL](tsj-gilt-maturity-wall/SKILL.md): peak years and concentration.
+- [GILT TOP 10](tsj-gilt-top-10/SKILL.md): largest maturity dates.
+- [GILT QUARTERLY](tsj-gilt-quarterly/SKILL.md): calendar-quarter totals.
+- [GILT 365](tsj-gilt-365/SKILL.md): exact rolling 365-day window.
+- [GILT CONCENTRATION](tsj-gilt-concentration/SKILL.md): shares of nominal value.
+- [GILT CHANGE](tsj-gilt-change/SKILL.md): latest versus preceding distinct source date.
+
+## Data scope
+
+The calendar lists date-level aggregates, not individual securities. The change report compares the same remaining-date cutoff in two snapshots; it waits for a newer source-date snapshot before its first comparison and does not measure cash flows or specific transactions. Only one prior distinct source date is retained.
 
 The 30/90-day windows include today in London through day N-1. Empty windows are valid. Monthly and yearly reports include remaining dates in the snapshot, omit empty periods and can have a partial first period. All amounts are decimal GBP strings.
 
