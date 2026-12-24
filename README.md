@@ -35,3 +35,8 @@ The 30/90-day windows include today in London through day N-1. Empty windows are
 No account, payment or credentials required for the free pilot. The source snapshot can become stale. Nominal amounts are not actual payments and exclude coupons and future inflation uplift. Not an official government service or investment advice.
 
 Source: UK Debt Management Office, Gilts in Issue (D1A). Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). [Source report](https://www.dmo.gov.uk/data/pdfdatareport?reportCode=D1A) and [terms](https://www.dmo.gov.uk/terms-of-use/).
+
+## GILT INTELLIGENCE BRIEF — free pilot
+- GET /intelligence/version — free, uncounted report version and availability.
+- GET /intelligence — one counted report, all analytics from a consistent snapshot: current nominal total, next date, 30/90/365-day and 1/3/5/10-year windows, maximum 30/90/365-day windows, weighted maturity, cumulative thresholds, top dates and years and latest available snapshot comparison.
+- The brief refuses stale snapshots (over four London calendar days) with HTTP 503; legacy endpoints are unchanged. Repeat clients should check report_available and report_version; the report version can change at London midnight even if source_sha256 stays the same. No payment and no API key. No long-term archive; only the prior distinct source date retained by existing service.

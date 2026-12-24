@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "TSJ GILT FLOW",
-    "version": "1.2.0",
-    "description": "Independent free read-only pilot: upcoming UK government gilt maturity dates, nominal GBP aggregates, and changes between two retained source-date snapshots from DMO D1A. Not actual payments, forecasts, trade signals or live market data. No credentials or payment required."
+    "version": "1.3.0",
+    "description": "Independent free read-only pilot: upcoming UK government gilt maturity dates, nominal GBP aggregates, and changes between two retained source-date snapshots from DMO D1A. Not actual payments, forecasts, trade signals or live market data. No credentials or payment required. Intelligence brief bundles descriptive analytics and includes a free report version check."
   },
   "servers": [
     {
@@ -857,6 +857,334 @@
           }
         }
       }
+    },
+    "/intelligence": {
+      "get": {
+        "operationId": "getGiltIntelligenceBrief",
+        "summary": "One fresh snapshot",
+        "description": "One fresh snapshot; maturity horizons, peaks, weighted maturity, top dates and years, cumulative thresholds and prior-source-date comparison. Overlapping windows are not additive. No long-term archive. Counted free pilot report.",
+        "responses": {
+          "200": {
+            "description": "Report or version metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SnapshotMetadata"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IntelligenceVersion"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "nominal_gbp": {
+                          "type": "string",
+                          "pattern": "^\\d+\\.\\d{2}$"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "date_count": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "next_event": {
+                          "type": "object",
+                          "nullable": true,
+                          "allOf": [
+                            {
+                              "$ref": "#/components/schemas/GiltEvent"
+                            }
+                          ]
+                        },
+                        "horizons": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "period": {
+                                "type": "string"
+                              },
+                              "from": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "through_inclusive": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "nominal_gbp": {
+                                "type": "string",
+                                "pattern": "^\\d+\\.\\d{2}$"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "date_count": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "share_pct": {
+                                "type": "string",
+                                "pattern": "^\\d+\\.\\d{2}$",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "period",
+                              "from",
+                              "through_inclusive",
+                              "nominal_gbp",
+                              "count",
+                              "date_count",
+                              "share_pct"
+                            ]
+                          }
+                        },
+                        "pressure": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "window_days": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "from": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "through_inclusive": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "nominal_gbp": {
+                                "type": "string",
+                                "pattern": "^\\d+\\.\\d{2}$"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "date_count": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "share_pct": {
+                                "type": "string",
+                                "pattern": "^\\d+\\.\\d{2}$",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "window_days",
+                              "from",
+                              "through_inclusive",
+                              "nominal_gbp",
+                              "count",
+                              "date_count",
+                              "share_pct"
+                            ]
+                          }
+                        },
+                        "weighted_mean_maturity_days": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "weighted_mean_maturity_years": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "cumulative_thresholds": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "threshold_pct": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "date": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "cumulative_share_pct": {
+                                "type": "string",
+                                "pattern": "^\\d+\\.\\d{2}$"
+                              }
+                            },
+                            "required": [
+                              "threshold_pct",
+                              "date",
+                              "cumulative_share_pct"
+                            ]
+                          }
+                        },
+                        "top_dates": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "date": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "nominal_gbp": {
+                                "type": "string",
+                                "pattern": "^\\d+\\.\\d{2}$"
+                              },
+                              "share_pct": {
+                                "type": "string",
+                                "pattern": "^\\d+\\.\\d{2}$",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "date",
+                              "count",
+                              "nominal_gbp",
+                              "share_pct"
+                            ]
+                          }
+                        },
+                        "top_years": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "period": {
+                                "type": "string"
+                              },
+                              "nominal_gbp": {
+                                "type": "string",
+                                "pattern": "^\\d+\\.\\d{2}$"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "date_count": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "share_pct": {
+                                "type": "string",
+                                "pattern": "^\\d+\\.\\d{2}$",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "period",
+                              "nominal_gbp",
+                              "count",
+                              "date_count",
+                              "share_pct"
+                            ]
+                          }
+                        },
+                        "snapshot_change": {
+                          "type": "object",
+                          "required": [
+                            "comparison_status"
+                          ],
+                          "properties": {
+                            "comparison_status": {
+                              "type": "string",
+                              "enum": [
+                                "available",
+                                "waiting_for_next_snapshot"
+                              ]
+                            }
+                          }
+                        },
+                        "history_scope": {
+                          "type": "string"
+                        },
+                        "methodology": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nominal_gbp",
+                        "count",
+                        "date_count",
+                        "next_event",
+                        "horizons",
+                        "pressure",
+                        "weighted_mean_maturity_days",
+                        "weighted_mean_maturity_years",
+                        "cumulative_thresholds",
+                        "top_dates",
+                        "top_years",
+                        "snapshot_change",
+                        "history_scope",
+                        "methodology"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported query"
+          },
+          "503": {
+            "description": "Snapshot unavailable; intelligence brief also refuses stale data over four London calendar days"
+          }
+        }
+      }
+    },
+    "/intelligence/version": {
+      "get": {
+        "operationId": "getGiltIntelligenceVersion",
+        "summary": "Uncounted free version and availability check. Version changes with source content, comparison baseline, schema and London day",
+        "description": "Uncounted free version and availability check. Version changes with source content, comparison baseline, schema and London day; source_sha256 identifies source content.",
+        "responses": {
+          "200": {
+            "description": "Report or version metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SnapshotMetadata"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IntelligenceVersion"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "report_available": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "report_available"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported query"
+          },
+          "503": {
+            "description": "Snapshot unavailable; intelligence brief also refuses stale data over four London calendar days"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1028,6 +1356,56 @@
             "type": "string",
             "pattern": "^-?[0-9]+\\.[0-9]{2}$",
             "description": "Current minus previous nominal GBP, signed decimal string. Not a cash flow."
+          }
+        }
+      },
+      "IntelligenceVersion": {
+        "type": "object",
+        "required": [
+          "product",
+          "report_schema",
+          "report_version",
+          "remaining_from",
+          "payments_enabled"
+        ],
+        "properties": {
+          "product": {
+            "type": "string",
+            "enum": [
+              "GILT INTELLIGENCE BRIEF"
+            ]
+          },
+          "report_schema": {
+            "type": "string"
+          },
+          "report_version": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "remaining_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "source_sha256": {
+            "type": "string"
+          },
+          "previous_as_of": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "previous_source_sha256": {
+            "type": "string",
+            "nullable": true
+          },
+          "payments_enabled": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "version_note": {
+            "type": "string"
           }
         }
       }
